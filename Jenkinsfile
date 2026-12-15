@@ -186,7 +186,10 @@ pipeline {
 
                         echo "=== SonarQube Analysis ==="
 
-                        sonar-scanner
+                        sonar-scanner \
+                            -Dsonar.java.binaries=target/classes \
+                            -Dsonar.java.test.binaries=target/test-classes \
+                            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
 
                         echo "=== SonarQube Analysis Completed ==="
                     '''
