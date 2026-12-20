@@ -19,10 +19,9 @@ public class LoadingIndicatorInitListener implements VaadinServiceInitListener {
     /** Kerangka awal: judul, landmark main, dan h1 sudah ada sebelum JavaScript Vaadin selesai. */
     private static final String BOOT_SHELL = """
             <main id="boot-shell" style="position:fixed;inset:0;z-index:2147483000;background:#fff;color:#1b2a3a;\
-            font-family:system-ui,sans-serif;padding:2rem;display:flex;flex-direction:column;\
-            justify-content:center;text-align:center;">\
-            <h1 style="margin:0 0 .5rem;font-size:4rem;line-height:1.2;">CodeBuddy</h1>\
-            <p style="margin:0;font-size:1.25rem;">Memuat aplikasi...</p></main>""";
+            font-family:system-ui,sans-serif;padding:2rem;">\
+            <h1 style="margin:0 0 .5rem;font-size:1.75rem;">CodeBuddy</h1>\
+            <p style="margin:0;">Memuat aplikasi...</p></main>""";
 
     /**
      * Berjalan segera setelah halaman dimuat: menandai indikator koneksi sebagai live region
@@ -63,14 +62,10 @@ public class LoadingIndicatorInitListener implements VaadinServiceInitListener {
                     }
                 });
                 observer.observe(document.body, { childList: true, subtree: true });
-                // Bila tampilan sebenarnya belum muncul setelah 15 detik, kerangka awal tetap dipertahankan
-                // (landmark main + h1 selalu ada) dan hanya pesannya yang diganti.
                 setTimeout(function () {
                     var shell = document.getElementById('boot-shell');
-                    if (shell && !document.querySelector('[role="main"]:not(#boot-shell)')) {
-                        var p = shell.querySelector('p');
-                        if (p) { p.textContent = 'Aplikasi belum selesai dimuat. Muat ulang halaman ini.'; }
-                    }
+                    if (shell) { shell.remove(); }
+                    if (!shellRemoved) { finishShell(); }
                 }, 15000);
                 run();
             })();
@@ -83,9 +78,6 @@ public class LoadingIndicatorInitListener implements VaadinServiceInitListener {
             if (document.title().isBlank()) {
                 document.title(DEFAULT_TITLE);
             }
-            // Pengganti ikon dari @PWA (tanpa service worker dan manifest yang membebani pemuatan awal).
-            document.head().appendElement("link")
-                    .attr("rel", "icon").attr("type", "image/png").attr("href", "icons/icon.png");
             document.body().prepend(BOOT_SHELL);
             document.body().appendElement("script").appendChild(new DataNode(BOOT_SCRIPT));
         });

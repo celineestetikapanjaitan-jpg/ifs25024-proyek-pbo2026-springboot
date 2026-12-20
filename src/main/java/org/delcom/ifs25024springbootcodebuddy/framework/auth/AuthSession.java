@@ -9,8 +9,6 @@ import com.vaadin.flow.server.VaadinSession;
 import org.delcom.ifs25024springbootcodebuddy.domain.entity.User;
 import org.delcom.ifs25024springbootcodebuddy.domain.repository.IUserRepository;
 import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import javax.crypto.Mac;
@@ -70,10 +68,8 @@ public final class AuthSession {
         VaadinSession session = VaadinSession.getCurrent();
         HttpSession http = httpSession();
 
-        // HTTP session adalah sumber kebenaran: login lewat halaman statis (/auth/login) hanya mengubahnya.
-        boolean loggedOut = http != null
-                ? Boolean.TRUE.equals(http.getAttribute(LOGGED_OUT_KEY))
-                : Boolean.TRUE.equals(session.getAttribute(LOGGED_OUT_KEY));
+        boolean loggedOut = Boolean.TRUE.equals(session.getAttribute(LOGGED_OUT_KEY))
+                || (http != null && Boolean.TRUE.equals(http.getAttribute(LOGGED_OUT_KEY)));
         if (loggedOut) {
             return Optional.empty();
         }
@@ -91,41 +87,6 @@ public final class AuthSession {
 
         session.setAttribute(USER_ID_KEY, userId);
         return repository.findById(userId);
-    }
-
-    /** Login dari luar Vaadin (form statis /auth/login): HTTP session + cookie bertanda tangan. */
-    public static void login(HttpServletRequest request, HttpServletResponse response, User user) {
-        HttpSession http = request.getSession(true);
-        http.removeAttribute(LOGGED_OUT_KEY);
-        http.setAttribute(USER_ID_KEY, user.getId());
-        Cookie cookie = new Cookie(COOKIE_NAME, user.getId() + "." + sign(String.valueOf(user.getId())));
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);
-        cookie.setMaxAge(COOKIE_MAX_AGE_SECONDS);
-        response.addCookie(cookie);
-    }
-
-    /** Pemeriksaan ringan tanpa database: apakah request ini membawa sesi login yang sah. */
-    public static boolean isAuthenticated(HttpServletRequest request) {
-        HttpSession http = request.getSession(false);
-        if (http != null) {
-            if (Boolean.TRUE.equals(http.getAttribute(LOGGED_OUT_KEY))) {
-                return false;
-            }
-            if (http.getAttribute(USER_ID_KEY) != null) {
-                return true;
-            }
-        }
-        Cookie[] cookies = request.getCookies();
-        if (cookies == null) {
-            return false;
-        }
-        for (Cookie cookie : cookies) {
-            if (COOKIE_NAME.equals(cookie.getName()) && verify(cookie.getValue()).isPresent()) {
-                return true;
-            }
-        }
-        return false;
     }
 
     // ---------------------------------------------------------------- helper
