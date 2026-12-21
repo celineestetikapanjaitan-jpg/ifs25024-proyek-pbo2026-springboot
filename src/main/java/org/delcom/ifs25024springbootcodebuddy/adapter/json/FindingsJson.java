@@ -16,6 +16,8 @@ import java.util.Map;
 public final class FindingsJson {
 
     static final String DEFAULT_CATEGORY = "Umum";
+    private static final String SEVERITY = "severity";
+    private static final String MESSAGE = "message";
 
     private FindingsJson() {
     }
@@ -25,10 +27,10 @@ public final class FindingsJson {
         List<Object> array = new ArrayList<>();
         for (ReviewFinding finding : findings) {
             Map<String, Object> item = new LinkedHashMap<>();
-            item.put("severity", finding.severity().name());
+            item.put(SEVERITY, finding.severity().name());
             item.put("category", finding.category());
             item.put("line", finding.line());
-            item.put("message", finding.message());
+            item.put(MESSAGE, finding.message());
             item.put("suggestion", finding.suggestion());
             array.add(item);
         }
@@ -46,12 +48,12 @@ public final class FindingsJson {
         List<ReviewFinding> result = new ArrayList<>();
         for (Object element : array) {
             Map<String, Object> item = MiniJson.cast(element, Map.class, "temuan");
-            String message = MiniJson.cast(item.get("message"), String.class, "message").trim();
+            String message = MiniJson.cast(item.get(MESSAGE), String.class, MESSAGE).trim();
             if (message.isEmpty()) {
                 throw new IllegalArgumentException("pesan temuan kosong");
             }
             result.add(new ReviewFinding(
-                    parseSeverity(MiniJson.cast(item.get("severity"), String.class, "severity")),
+                    parseSeverity(MiniJson.cast(item.get(SEVERITY), String.class, SEVERITY)),
                     optionalText(item.get("category"), DEFAULT_CATEGORY),
                     optionalLine(item.get("line")),
                     message,

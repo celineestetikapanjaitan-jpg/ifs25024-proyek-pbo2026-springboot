@@ -54,6 +54,13 @@ import java.util.concurrent.atomic.AtomicReference;
 @PageTitle("Review Kode | CodeBuddy")
 public class ReviewView extends VerticalLayout implements BeforeEnterObserver {
 
+    private static final String BATAL = "Batal";
+
+    /** Komponen dialog review yang diubah saat AI bekerja, dikelompokkan agar parameter method tidak banyak. */
+    private record ReviewWidgets(Button reviewButton, Button saveButton, ProgressBar progress, Div resultBox,
+                                 Paragraph resultSummary, Span resultScore) {
+    }
+
     private static final String EMPTY_MESSAGE = "Belum ada review!";
 
     private final CodeReviewUseCase useCase;
@@ -295,7 +302,7 @@ public class ReviewView extends VerticalLayout implements BeforeEnterObserver {
             }
         });
         saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        Button cancelButton = new Button("Batal", VaadinIcon.CLOSE.create(), event -> dialog.close());
+        Button cancelButton = new Button(BATAL, VaadinIcon.CLOSE.create(), event -> dialog.close());
         buildDialog(dialog, "Ubah Review", new VerticalLayout(titleField, imageUpload), cancelButton, saveButton);
         dialog.open();
     }
@@ -309,7 +316,7 @@ public class ReviewView extends VerticalLayout implements BeforeEnterObserver {
             dialog.close();
         });
         confirmButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_ERROR);
-        Button cancelButton = new Button("Batal", VaadinIcon.CLOSE.create(), event -> dialog.close());
+        Button cancelButton = new Button(BATAL, VaadinIcon.CLOSE.create(), event -> dialog.close());
         buildDialog(dialog, "Menghapus Review", message, cancelButton, confirmButton);
         dialog.open();
     }
@@ -399,7 +406,8 @@ public class ReviewView extends VerticalLayout implements BeforeEnterObserver {
         languageBox.addValueChangeListener(event -> invalidate.run());
 
         reviewButton.addClickListener(event -> runReview(languageBox.getValue(), codeField.getValue(),
-                reviewButton, saveButton, progress, resultBox, resultSummary, resultScore, reviewed));
+                new ReviewWidgets(reviewButton, saveButton, progress, resultBox, resultSummary, resultScore),
+                reviewed));
         saveButton.addClickListener(event -> {
             try {
                 CodeReview saved = aiUseCase.saveReview(currentUser.getId(), titleField.getValue(),
@@ -416,7 +424,7 @@ public class ReviewView extends VerticalLayout implements BeforeEnterObserver {
                 showError("Gagal menyimpan gambar: " + ex.getMessage());
             }
         });
-        Button cancelButton = new Button("Batal", VaadinIcon.CLOSE.create(), event -> dialog.close());
+        Button cancelButton = new Button(BATAL, VaadinIcon.CLOSE.create(), event -> dialog.close());
 
         buildDialog(dialog, "Review Kode Baru",
                 new VerticalLayout(titleField, languageBox, codeField, imageUpload, progress, resultBox),
@@ -437,9 +445,14 @@ public class ReviewView extends VerticalLayout implements BeforeEnterObserver {
      * Memanggil AI di thread terpisah agar UI tidak terblokir dan ProgressBar tampil;
      * hasilnya dikembalikan ke UI lewat {@link UI#access}, dengan polling selama menunggu.
      */
-    private void runReview(String language, String code, Button reviewButton, Button saveButton,
-                           ProgressBar progress, Div resultBox, Paragraph resultSummary, Span resultScore,
+    private void runReview(String language, String code, ReviewWidgets widgets,
                            AtomicReference<AiReviewResult> reviewed) {
+        Button reviewButton = widgets.reviewButton();
+        Button saveButton = widgets.saveButton();
+        ProgressBar progress = widgets.progress();
+        Div resultBox = widgets.resultBox();
+        Paragraph resultSummary = widgets.resultSummary();
+        Span resultScore = widgets.resultScore();
         UI ui = UI.getCurrent();
         progress.setVisible(true);
         reviewButton.setEnabled(false);

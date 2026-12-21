@@ -8,20 +8,20 @@ import java.util.function.Predicate;
  * Kontrak Generic Repository Port untuk operasi CRUD dan pencarian.
  *
  * @param <T>  tipe entitas domain
- * @param <ID> tipe data identifier entitas
+ * @param <K> tipe data identifier entitas
  */
-public interface IRepository<T, ID> {
+public interface IRepository<T, K> {
     /** Mengambil semua data entitas. */
     List<T> findAll();
 
     /** Mencari satu entitas berdasarkan ID. */
-    Optional<T> findById(ID id);
+    Optional<T> findById(K id);
 
     /** Menyimpan entitas baru. */
     T save(T entity);
 
     /** Menghapus entitas berdasarkan ID. Mengembalikan true jika berhasil dihapus. */
-    boolean deleteById(ID id);
+    boolean deleteById(K id);
 
     /** Menyimpan perubahan entitas yang sudah ada (profil, foto, jumlah, dan sebagainya). */
     void update(T entity);

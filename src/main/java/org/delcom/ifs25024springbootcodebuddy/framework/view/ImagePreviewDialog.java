@@ -17,9 +17,10 @@ public class ImagePreviewDialog extends Dialog {
     private static final double MAX_SCALE = 3.0;
     private static final double STEP = 0.4;
     private static final double ZOOMED_SCALE = 1.8;
+    private static final String CURSOR = "cursor";
+    private static final String ZOOM_IN = "zoom-in";
 
     private final Image image;
-    private double scale = 1.0;
 
     public ImagePreviewDialog(String url, String title) {
         setHeaderTitle(title);
@@ -27,8 +28,8 @@ public class ImagePreviewDialog extends Dialog {
         setMaxWidth("95vw");
 
         image = new Image(url, title);
-        image.getStyle().set("max-width", "none").set("cursor", "zoom-in");
-        image.addClickListener(event -> applyScale(scale > 1.0 ? 1.0 : ZOOMED_SCALE));
+        image.getStyle().set("max-width", "none").set(CURSOR, ZOOM_IN);
+        image.addClickListener(event -> applyScale(currentScale() > 1.0 ? 1.0 : ZOOMED_SCALE));
         applyScale(1.0);
 
         Div viewport = new Div(image);
@@ -36,24 +37,29 @@ public class ImagePreviewDialog extends Dialog {
         add(viewport);
 
         Button zoomOut = new Button("Perkecil", VaadinIcon.SEARCH_MINUS.create(),
-                event -> applyScale(Math.max(MIN_SCALE, scale - STEP)));
+                event -> applyScale(Math.max(MIN_SCALE, currentScale() - STEP)));
         Button zoomIn = new Button("Perbesar", VaadinIcon.SEARCH_PLUS.create(),
-                event -> applyScale(Math.min(MAX_SCALE, scale + STEP)));
+                event -> applyScale(Math.min(MAX_SCALE, currentScale() + STEP)));
         Button close = new Button("Tutup", VaadinIcon.CLOSE.create(), event -> close());
         getFooter().add(zoomOut, zoomIn, close);
     }
 
+    /** Skala saat ini, dibaca dari lebar gambar (persen) supaya tidak perlu menyimpan field terpisah. */
+    private double currentScale() {
+        String width = image.getStyle().get("width");
+        return width == null ? 1.0 : Double.parseDouble(width.replace("%", "")) / 100;
+    }
+
     private void applyScale(double newScale) {
-        scale = newScale;
         image.getStyle().set("width", Math.round(newScale * 100) + "%");
-        image.getStyle().set("cursor", newScale > 1.0 ? "zoom-out" : "zoom-in");
+        image.getStyle().set(CURSOR, newScale > 1.0 ? "zoom-out" : ZOOM_IN);
     }
 
     /** Thumbnail kecil yang membuka pratinjau saat diklik. */
     public static Component thumbnail(String url, String title) {
         Image thumbnail = new Image(url, title);
         thumbnail.setHeight("40px");
-        thumbnail.getStyle().set("cursor", "zoom-in").set("border-radius", "6px");
+        thumbnail.getStyle().set(CURSOR, ZOOM_IN).set("border-radius", "6px");
         thumbnail.addClickListener(event -> new ImagePreviewDialog(url, title).open());
         return thumbnail;
     }

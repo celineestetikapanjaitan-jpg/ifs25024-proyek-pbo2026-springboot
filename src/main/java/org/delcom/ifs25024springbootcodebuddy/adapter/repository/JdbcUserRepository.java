@@ -20,6 +20,7 @@ import java.util.function.Predicate;
 public class JdbcUserRepository implements IUserRepository {
 
     private static final String COLUMNS = "id, username, password_hash, full_name, role, photo_path";
+    private static final String SELECT_FROM = "SELECT " + COLUMNS + " FROM ";
 
     private final DataSource dataSource;
 
@@ -31,7 +32,7 @@ public class JdbcUserRepository implements IUserRepository {
     public List<User> findAll() {
         return JdbcSupport.execute(dataSource, connection -> {
             try (PreparedStatement ps = connection.prepareStatement(
-                    "SELECT " + COLUMNS + " FROM users ORDER BY id");
+                    SELECT_FROM + "users ORDER BY id");
                  ResultSet rs = ps.executeQuery()) {
                 return readAll(rs);
             }
@@ -42,7 +43,7 @@ public class JdbcUserRepository implements IUserRepository {
     public Optional<User> findById(Integer id) {
         return JdbcSupport.execute(dataSource, connection -> {
             try (PreparedStatement ps = connection.prepareStatement(
-                    "SELECT " + COLUMNS + " FROM users WHERE id = ?")) {
+                    SELECT_FROM + "users WHERE id = ?")) {
                 ps.setInt(1, id);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next() ? Optional.of(map(rs)) : Optional.empty();
@@ -55,7 +56,7 @@ public class JdbcUserRepository implements IUserRepository {
     public Optional<User> findByUsername(String username) {
         return JdbcSupport.execute(dataSource, connection -> {
             try (PreparedStatement ps = connection.prepareStatement(
-                    "SELECT " + COLUMNS + " FROM users WHERE username = ?")) {
+                    SELECT_FROM + "users WHERE username = ?")) {
                 ps.setString(1, username);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next() ? Optional.of(map(rs)) : Optional.empty();

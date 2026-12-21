@@ -11,6 +11,9 @@ package org.delcom.ifs25024springbootcodebuddy.framework.auth;
 public final class AuthPages {
 
     /** CSP ketat untuk halaman statis: tidak ada skrip, hanya CSS inline dan ikon dari origin sendiri. */
+    private static final String USERNAME = "username";
+    private static final String PASSWORD = "password";
+
     public static final String CONTENT_SECURITY_POLICY =
             "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; "
                     + "base-uri 'none'; frame-ancestors 'self'";
@@ -70,15 +73,18 @@ public final class AuthPages {
      * Input pengguna sengaja tidak dipantulkan kembali ke HTML (aman dari XSS).
      */
     public static String loginPage(String error, boolean registered) {
-        String notice = error != null
-                ? notice("error", error, true)
-                : registered ? notice("ok", "Registrasi berhasil. Silakan masuk.", false) : "";
+        String notice = "";
+        if (error != null) {
+            notice = notice("error", error, true);
+        } else if (registered) {
+            notice = notice("ok", "Registrasi berhasil. Silakan masuk.", false);
+        }
         String form = "<form method=\"post\" action=\"/auth/login\">"
-                + field("login-username", "username", "Username", "text", "username", "autofocus")
-                + field("login-password", "password", "Password", "password", "current-password", "")
+                + field("login-username", USERNAME, "Username", "text", USERNAME, "autofocus")
+                + field("login-password", PASSWORD, "Password", PASSWORD, "current-password", "")
                 + "<button id=\"login-submit\" type=\"submit\">Masuk</button></form>";
         return page("Masuk | CodeBuddy", "Masuk ke CodeBuddy", "Review kode Anda dengan bantuan AI.",
-                notice, form, "Belum punya akun?", "/register", "Daftar");
+                notice, form, new SwitchLink("Belum punya akun?", "/register", "Daftar"));
     }
 
     /** Halaman daftar. */
@@ -86,17 +92,21 @@ public final class AuthPages {
         String notice = error != null ? notice("error", error, true) : "";
         String form = "<form method=\"post\" action=\"/auth/register\">"
                 + field("register-fullname", "fullName", "Nama lengkap", "text", "name", "autofocus")
-                + field("register-username", "username", "Username", "text", "username", "")
-                + field("register-password", "password", "Password (minimal 6 karakter)", "password", "new-password",
+                + field("register-username", USERNAME, "Username", "text", USERNAME, "")
+                + field("register-password", PASSWORD, "Password (minimal 6 karakter)", PASSWORD, "new-password",
                         "minlength=\"6\"")
-                + field("register-confirm", "confirm", "Ulangi password", "password", "new-password", "")
+                + field("register-confirm", "confirm", "Ulangi password", PASSWORD, "new-password", "")
                 + "<button id=\"register-submit\" type=\"submit\">Daftar</button></form>";
         return page("Daftar | CodeBuddy", "Buat akun CodeBuddy", "Gratis, hanya butuh satu menit.",
-                notice, form, "Sudah punya akun?", "/login", "Masuk");
+                notice, form, new SwitchLink("Sudah punya akun?", "/login", "Masuk"));
+    }
+
+    /** Tautan pindah halaman di bagian bawah kartu (masuk atau daftar). */
+    private record SwitchLink(String text, String href, String label) {
     }
 
     private static String page(String title, String heading, String lead, String notice, String form,
-                               String switchText, String switchHref, String switchLabel) {
+                               SwitchLink link) {
         return "<!doctype html><html lang=\"id\"><head><meta charset=\"utf-8\">"
                 + "<title>" + esc(title) + "</title>"
                 + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
@@ -114,7 +124,7 @@ public final class AuthPages {
                 + "<section class=\"panel\" aria-label=\"Formulir\"><div class=\"card\">"
                 + "<h1>" + esc(heading) + "</h1><p class=\"lead\">" + esc(lead) + "</p>"
                 + notice + form
-                + "<p class=\"switch\">" + esc(switchText) + " <a href=\"" + switchHref + "\">" + esc(switchLabel)
+                + "<p class=\"switch\">" + esc(link.text()) + " <a href=\"" + link.href() + "\">" + esc(link.label())
                 + "</a></p></div></section></main></body></html>";
     }
 
