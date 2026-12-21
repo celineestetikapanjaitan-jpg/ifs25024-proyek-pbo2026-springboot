@@ -8,7 +8,7 @@ import java.util.function.Predicate;
  * Kontrak Generic Repository Port untuk operasi CRUD dan pencarian.
  *
  * @param <T>  tipe entitas domain
- * @param <K> tipe data identifier entitas
+ * @param <K>  tipe data identifier entitas
  */
 public interface IRepository<T, K> {
     /** Mengambil semua data entitas. */

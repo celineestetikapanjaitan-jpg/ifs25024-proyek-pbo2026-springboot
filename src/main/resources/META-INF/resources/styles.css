@@ -1,0 +1,310 @@
+/* Cursor pointer pada semua kontrol interaktif; disabled memakai cursor default. */
+vaadin-button,
+vaadin-menu-bar-item,
+vaadin-menu-bar-button,
+vaadin-context-menu-item,
+vaadin-tab,
+vaadin-drawer-toggle,
+vaadin-upload-file button,
+vaadin-upload vaadin-button,
+vaadin-side-nav-item,
+vaadin-side-nav-item::part(link),
+vaadin-grid-sorter,
+a {
+    cursor: pointer;
+}
+
+vaadin-button[disabled],
+vaadin-menu-bar-button[disabled] {
+    cursor: default;
+}
+
+.app-title {
+    font-size: 1.25rem;
+    margin: 0;
+}
+
+.app-navbar {
+    padding: 0.5rem 1rem;
+}
+
+.page-card {
+    background: var(--lumo-base-color);
+    border: 1px solid var(--lumo-contrast-10pct);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 380px;
+    padding: 1.5rem;
+    background: var(--lumo-base-color);
+    border: 1px solid var(--lumo-contrast-10pct);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.auth-card h1 {
+    margin: 0 0 0.25rem;
+    font-size: var(--lumo-font-size-xxl);
+    line-height: 1.2;
+}
+
+/* Dialog modal: header biru primer, footer abu-abu terang, tombol di sisi kanan. */
+vaadin-dialog-overlay::part(header) {
+    background: #2563EB;
+    color: #FFFFFF;
+}
+
+vaadin-dialog-overlay::part(title) {
+    color: #FFFFFF;
+}
+
+vaadin-dialog-overlay::part(footer) {
+    background: #F3F4F6;
+    border-top: 1px solid #E5E7EB;
+    justify-content: flex-end;
+}
+
+/* Indikator loading global: batang berpendar di atas layar. */
+.v-loading-indicator {
+    height: 4px;
+    background: linear-gradient(90deg, #2563EB, #60A5FA, #2563EB);
+    box-shadow: 0 0 8px #2563EB;
+}
+
+/* ---------------------------------------------------------------------------
+   Warna dengan kontras cukup (WCAG AA) dan teks sekunder yang lebih gelap.
+   --------------------------------------------------------------------------- */
+html {
+    --lumo-primary-color: #1D4ED8;
+    --lumo-primary-text-color: #1D4ED8;
+    --lumo-success-color: #15803D;
+    --lumo-success-text-color: #166534;
+    --lumo-error-color: #B91C1C;
+    --lumo-error-text-color: #B91C1C;
+    --lumo-secondary-text-color: #4B5563;
+}
+
+/* ---------------------------------------------------------------------------
+   Kartu ringkasan: grid yang menyesuaikan lebar layar.
+   --------------------------------------------------------------------------- */
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.summary-card {
+    min-width: 0;
+    border-left: 6px solid var(--card-accent);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    background: var(--card-bg);
+}
+
+.summary-caption {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--card-text);
+}
+
+.summary-value {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: clamp(1.1rem, 4.5vw, 1.5rem);
+    font-weight: 700;
+    color: var(--card-text);
+    overflow-wrap: anywhere;
+}
+
+.summary-total   { --card-bg: #E0E7FF; --card-accent: #4338CA; --card-text: #3730A3; }
+.summary-income  { --card-bg: #DCFCE7; --card-accent: #16A34A; --card-text: #166534; }
+.summary-expense { --card-bg: #FEE2E2; --card-accent: #DC2626; --card-text: #991B1B; }
+.summary-balance { --card-bg: #DBEAFE; --card-accent: #1D4ED8; --card-text: #1E40AF; }
+.summary-average  { --card-bg: #DBEAFE; --card-accent: #1D4ED8; --card-text: #1E40AF; }
+.summary-critical { --card-bg: #FEE2E2; --card-accent: #DC2626; --card-text: #991B1B; }
+.summary-warning  { --card-bg: #FEF3C7; --card-accent: #D97706; --card-text: #92400E; }
+
+.review-score {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.code-block {
+    margin: 0;
+    padding: 12px;
+    max-height: 260px;
+    overflow: auto;
+    background: #F1F5F9;
+    color: #0F172A;
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+    white-space: pre;
+}
+
+
+/* ---------------------------------------------------------------------------
+   Toolbar: kolom isian melebar, tombol turun ke baris berikutnya di layar sempit.
+   --------------------------------------------------------------------------- */
+.toolbar > vaadin-text-field {
+    flex: 1 1 220px;
+}
+
+.toolbar > vaadin-combo-box {
+    flex: 1 1 180px;
+}
+
+.toolbar > vaadin-button {
+    flex: 0 0 auto;
+}
+
+@media (max-width: 600px) {
+    .toolbar > vaadin-text-field,
+    .toolbar > vaadin-combo-box {
+        flex: 1 1 100%;
+    }
+
+    .toolbar > vaadin-button {
+        flex: 1 1 calc(50% - 0.5rem);
+    }
+
+    .summary-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .summary-card {
+        padding: 0.7rem 0.8rem;
+    }
+
+    .auth-card {
+        padding: 1.1rem;
+    }
+
+    .app-navbar {
+        padding: 0.25rem 0.5rem;
+    }
+}
+
+/* ===========================================================================
+   Tampilan modern (semua warna teks tetap lolos kontras WCAG AA).
+   =========================================================================== */
+html {
+    --lumo-font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --lumo-border-radius-m: 0.625rem;
+    --lumo-border-radius-l: 1rem;
+    --app-bg: #f4f7fb;
+    --app-line: #e2e8f0;
+}
+
+body,
+vaadin-app-layout {
+    background: var(--app-bg);
+}
+
+vaadin-app-layout::part(navbar) {
+    background: #ffffff;
+    border-bottom: 1px solid var(--app-line);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+vaadin-app-layout::part(drawer) {
+    background: #ffffff;
+    border-inline-end: 1px solid var(--app-line);
+}
+
+.app-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #1e3a8a;
+}
+
+.app-title::before {
+    content: "";
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 0.25rem;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+}
+
+.page-card {
+    border-radius: 16px;
+    border-color: var(--app-line);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px -18px rgba(15, 23, 42, 0.25);
+}
+
+.auth-card {
+    border-radius: 20px;
+    border-color: var(--app-line);
+    box-shadow: 0 20px 40px -24px rgba(15, 23, 42, 0.35);
+}
+
+/* Kartu ringkasan: bayangan lembut dan efek angkat saat disorot. */
+.summary-card {
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 10px 20px -16px rgba(15, 23, 42, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06), 0 14px 24px -14px rgba(15, 23, 42, 0.4);
+}
+
+.summary-value {
+    letter-spacing: -0.02em;
+}
+
+/* Toolbar sebagai panel putih. */
+.toolbar {
+    gap: 0.75rem;
+    padding: 0.9rem;
+    align-items: flex-end;
+    background: #ffffff;
+    border: 1px solid var(--app-line);
+    border-radius: 16px;
+}
+
+/* Grid: sudut membulat, header lembut. */
+vaadin-grid {
+    background: #ffffff;
+    border: 1px solid var(--app-line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+vaadin-grid::part(header-cell) {
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+/* Tombol utama bergradasi (varian error/success tetap memakai warnanya sendiri). */
+vaadin-button[theme~="primary"]:not([theme~="error"]):not([theme~="success"]) {
+    background: linear-gradient(135deg, #1d4ed8, #4338ca);
+    box-shadow: 0 6px 14px -8px rgba(29, 78, 216, 0.8);
+}
+
+vaadin-dialog-overlay::part(overlay) {
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .summary-card {
+        transition: none;
+    }
+
+    .summary-card:hover {
+        transform: none;
+    }
+}

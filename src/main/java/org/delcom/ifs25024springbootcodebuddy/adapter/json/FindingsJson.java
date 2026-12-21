@@ -16,8 +16,12 @@ import java.util.Map;
 public final class FindingsJson {
 
     static final String DEFAULT_CATEGORY = "Umum";
-    private static final String SEVERITY = "severity";
-    private static final String MESSAGE = "message";
+
+    private static final String KEY_SEVERITY = "severity";
+    private static final String KEY_CATEGORY = "category";
+    private static final String KEY_LINE = "line";
+    private static final String KEY_MESSAGE = "message";
+    private static final String KEY_SUGGESTION = "suggestion";
 
     private FindingsJson() {
     }
@@ -27,11 +31,11 @@ public final class FindingsJson {
         List<Object> array = new ArrayList<>();
         for (ReviewFinding finding : findings) {
             Map<String, Object> item = new LinkedHashMap<>();
-            item.put(SEVERITY, finding.severity().name());
-            item.put("category", finding.category());
-            item.put("line", finding.line());
-            item.put(MESSAGE, finding.message());
-            item.put("suggestion", finding.suggestion());
+            item.put(KEY_SEVERITY, finding.severity().name());
+            item.put(KEY_CATEGORY, finding.category());
+            item.put(KEY_LINE, finding.line());
+            item.put(KEY_MESSAGE, finding.message());
+            item.put(KEY_SUGGESTION, finding.suggestion());
             array.add(item);
         }
         return MiniJson.toJson(array);
@@ -48,16 +52,16 @@ public final class FindingsJson {
         List<ReviewFinding> result = new ArrayList<>();
         for (Object element : array) {
             Map<String, Object> item = MiniJson.cast(element, Map.class, "temuan");
-            String message = MiniJson.cast(item.get(MESSAGE), String.class, MESSAGE).trim();
+            String message = MiniJson.cast(item.get(KEY_MESSAGE), String.class, KEY_MESSAGE).trim();
             if (message.isEmpty()) {
                 throw new IllegalArgumentException("pesan temuan kosong");
             }
             result.add(new ReviewFinding(
-                    parseSeverity(MiniJson.cast(item.get(SEVERITY), String.class, SEVERITY)),
-                    optionalText(item.get("category"), DEFAULT_CATEGORY),
-                    optionalLine(item.get("line")),
+                    parseSeverity(MiniJson.cast(item.get(KEY_SEVERITY), String.class, KEY_SEVERITY)),
+                    optionalText(item.get(KEY_CATEGORY), DEFAULT_CATEGORY),
+                    optionalLine(item.get(KEY_LINE)),
                     message,
-                    optionalText(item.get("suggestion"), "")));
+                    optionalText(item.get(KEY_SUGGESTION), "")));
         }
         return result;
     }

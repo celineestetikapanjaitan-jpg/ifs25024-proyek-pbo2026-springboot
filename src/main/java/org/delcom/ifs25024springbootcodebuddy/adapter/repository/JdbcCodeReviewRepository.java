@@ -25,7 +25,7 @@ public class JdbcCodeReviewRepository implements ICodeReviewRepository {
 
     private static final String COLUMNS =
             "id, user_id, title, language, source_code, summary, score, findings_json, image_path, created_at";
-    private static final String SELECT_FROM = "SELECT " + COLUMNS + " FROM ";
+    private static final String SELECT_REVIEWS = "SELECT " + COLUMNS + " FROM code_reviews";
 
     private final DataSource dataSource;
 
@@ -35,12 +35,12 @@ public class JdbcCodeReviewRepository implements ICodeReviewRepository {
 
     @Override
     public List<CodeReview> findAll() {
-        return query(SELECT_FROM + "code_reviews ORDER BY id", null);
+        return query(SELECT_REVIEWS + " ORDER BY id", null);
     }
 
     @Override
     public List<CodeReview> findByUserId(int userId) {
-        return query(SELECT_FROM + "code_reviews WHERE user_id = ? ORDER BY created_at DESC, id DESC",
+        return query(SELECT_REVIEWS + " WHERE user_id = ? ORDER BY created_at DESC, id DESC",
                 userId);
     }
 
@@ -48,7 +48,7 @@ public class JdbcCodeReviewRepository implements ICodeReviewRepository {
     public Optional<CodeReview> findById(Integer id) {
         return JdbcSupport.execute(dataSource, connection -> {
             try (PreparedStatement ps = connection.prepareStatement(
-                    SELECT_FROM + "code_reviews WHERE id = ?")) {
+                    SELECT_REVIEWS + " WHERE id = ?")) {
                 ps.setInt(1, id);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next() ? Optional.of(map(rs)) : Optional.empty();

@@ -37,7 +37,7 @@ public class WebOptimizationFilter extends OncePerRequestFilter {
         response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
 
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        String cache = cacheFor(path);
+        String cache = cacheControlFor(path);
         if (cache == null) {
             chain.doFilter(request, response);
             return;
@@ -46,12 +46,15 @@ public class WebOptimizationFilter extends OncePerRequestFilter {
         chain.doFilter(request, new FixedCacheResponse(response));
     }
 
-    /** Kebijakan cache menurut lokasi berkas; null berarti tidak diatur. */
-    private static String cacheFor(String path) {
+    /** Menentukan nilai Cache-Control untuk path aset statis; null bila path bukan aset yang di-cache. */
+    private static String cacheControlFor(String path) {
         if (path.startsWith("/VAADIN/build/")) {
             return IMMUTABLE;
         }
-        return path.startsWith("/icons/") ? ONE_DAY : null;
+        if (path.startsWith("/icons/")) {
+            return ONE_DAY;
+        }
+        return null;
     }
 
     /** Mencegah servlet statis menimpa Cache-Control yang sudah ditetapkan. */

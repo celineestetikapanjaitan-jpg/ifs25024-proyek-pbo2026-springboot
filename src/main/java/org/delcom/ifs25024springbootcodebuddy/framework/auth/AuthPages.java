@@ -11,9 +11,6 @@ package org.delcom.ifs25024springbootcodebuddy.framework.auth;
 public final class AuthPages {
 
     /** CSP ketat untuk halaman statis: tidak ada skrip, hanya CSS inline dan ikon dari origin sendiri. */
-    private static final String USERNAME = "username";
-    private static final String PASSWORD = "password";
-
     public static final String CONTENT_SECURITY_POLICY =
             "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; "
                     + "base-uri 'none'; frame-ancestors 'self'";
@@ -65,6 +62,9 @@ public final class AuthPages {
     private static final String DESCRIPTION =
             "CodeBuddy: tempel kode, dapatkan review berbasis AI berupa skor dan temuan, lalu simpan riwayatnya.";
 
+    private static final String USERNAME = "username";
+    private static final String PASSWORD = "password";
+
     private AuthPages() {
     }
 
@@ -73,18 +73,24 @@ public final class AuthPages {
      * Input pengguna sengaja tidak dipantulkan kembali ke HTML (aman dari XSS).
      */
     public static String loginPage(String error, boolean registered) {
-        String notice = "";
-        if (error != null) {
-            notice = notice("error", error, true);
-        } else if (registered) {
-            notice = notice("ok", "Registrasi berhasil. Silakan masuk.", false);
-        }
+        String notice = loginNotice(error, registered);
         String form = "<form method=\"post\" action=\"/auth/login\">"
                 + field("login-username", USERNAME, "Username", "text", USERNAME, "autofocus")
                 + field("login-password", PASSWORD, "Password", PASSWORD, "current-password", "")
                 + "<button id=\"login-submit\" type=\"submit\">Masuk</button></form>";
-        return page("Masuk | CodeBuddy", "Masuk ke CodeBuddy", "Review kode Anda dengan bantuan AI.",
-                notice, form, new SwitchLink("Belum punya akun?", "/register", "Daftar"));
+        return page(new Content("Masuk | CodeBuddy", "Masuk ke CodeBuddy", "Review kode Anda dengan bantuan AI.",
+                        notice, form),
+                new SwitchLink("Belum punya akun?", "/register", "Daftar"));
+    }
+
+    private static String loginNotice(String error, boolean registered) {
+        if (error != null) {
+            return notice("error", error, true);
+        }
+        if (registered) {
+            return notice("ok", "Registrasi berhasil. Silakan masuk.", false);
+        }
+        return "";
     }
 
     /** Halaman daftar. */
@@ -97,18 +103,22 @@ public final class AuthPages {
                         "minlength=\"6\"")
                 + field("register-confirm", "confirm", "Ulangi password", PASSWORD, "new-password", "")
                 + "<button id=\"register-submit\" type=\"submit\">Daftar</button></form>";
-        return page("Daftar | CodeBuddy", "Buat akun CodeBuddy", "Gratis, hanya butuh satu menit.",
-                notice, form, new SwitchLink("Sudah punya akun?", "/login", "Masuk"));
+        return page(new Content("Daftar | CodeBuddy", "Buat akun CodeBuddy", "Gratis, hanya butuh satu menit.",
+                        notice, form),
+                new SwitchLink("Sudah punya akun?", "/login", "Masuk"));
     }
 
-    /** Tautan pindah halaman di bagian bawah kartu (masuk atau daftar). */
+    /** Isi utama halaman: judul, kepala, teks pengantar, pemberitahuan, dan formulir. */
+    private record Content(String title, String heading, String lead, String notice, String form) {
+    }
+
+    /** Tautan untuk berpindah antara halaman masuk dan daftar. */
     private record SwitchLink(String text, String href, String label) {
     }
 
-    private static String page(String title, String heading, String lead, String notice, String form,
-                               SwitchLink link) {
+    private static String page(Content content, SwitchLink link) {
         return "<!doctype html><html lang=\"id\"><head><meta charset=\"utf-8\">"
-                + "<title>" + esc(title) + "</title>"
+                + "<title>" + esc(content.title()) + "</title>"
                 + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
                 + "<meta name=\"description\" content=\"" + esc(DESCRIPTION) + "\">"
                 + "<meta name=\"theme-color\" content=\"#1e3a8a\">"
@@ -122,8 +132,8 @@ public final class AuthPages {
                 + "<li>Temuan dikelompokkan: info, peringatan, dan kritis, lengkap dengan saran perbaikan.</li>"
                 + "<li>Riwayat review tersimpan rapi dan bisa dibuka kapan saja.</li></ul></section>"
                 + "<section class=\"panel\" aria-label=\"Formulir\"><div class=\"card\">"
-                + "<h1>" + esc(heading) + "</h1><p class=\"lead\">" + esc(lead) + "</p>"
-                + notice + form
+                + "<h1>" + esc(content.heading()) + "</h1><p class=\"lead\">" + esc(content.lead()) + "</p>"
+                + content.notice() + content.form()
                 + "<p class=\"switch\">" + esc(link.text()) + " <a href=\"" + link.href() + "\">" + esc(link.label())
                 + "</a></p></div></section></main></body></html>";
     }

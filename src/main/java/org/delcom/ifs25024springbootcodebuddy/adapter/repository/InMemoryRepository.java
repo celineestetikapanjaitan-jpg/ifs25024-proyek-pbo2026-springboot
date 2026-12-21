@@ -13,7 +13,7 @@ import java.util.function.Predicate;
  * Menghilangkan duplikasi kode penyimpanan list dan pencarian untuk berbagai entitas.
  *
  * @param <T>  tipe entitas domain
- * @param <K> tipe data identifier unik entitas
+ * @param <K>  tipe data identifier unik entitas
  */
 public abstract class InMemoryRepository<T, K> implements IRepository<T, K> {
     /** Penyimpanan data entitas di memori. */

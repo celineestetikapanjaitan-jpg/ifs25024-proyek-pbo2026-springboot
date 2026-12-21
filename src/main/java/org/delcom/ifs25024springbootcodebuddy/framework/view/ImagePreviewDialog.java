@@ -19,6 +19,7 @@ public class ImagePreviewDialog extends Dialog {
     private static final double ZOOMED_SCALE = 1.8;
     private static final String CURSOR = "cursor";
     private static final String ZOOM_IN = "zoom-in";
+    private static final String ZOOM_OUT = "zoom-out";
 
     private final Image image;
 
@@ -44,15 +45,18 @@ public class ImagePreviewDialog extends Dialog {
         getFooter().add(zoomOut, zoomIn, close);
     }
 
-    /** Skala saat ini, dibaca dari lebar gambar (persen) supaya tidak perlu menyimpan field terpisah. */
+    /** Skala saat ini dibaca dari lebar gambar (mis. "180%"), 1,0 bila belum diatur. */
     private double currentScale() {
         String width = image.getStyle().get("width");
-        return width == null ? 1.0 : Double.parseDouble(width.replace("%", "")) / 100;
+        if (width == null || !width.endsWith("%")) {
+            return 1.0;
+        }
+        return Double.parseDouble(width.substring(0, width.length() - 1)) / 100.0;
     }
 
     private void applyScale(double newScale) {
         image.getStyle().set("width", Math.round(newScale * 100) + "%");
-        image.getStyle().set(CURSOR, newScale > 1.0 ? "zoom-out" : ZOOM_IN);
+        image.getStyle().set(CURSOR, newScale > 1.0 ? ZOOM_OUT : ZOOM_IN);
     }
 
     /** Thumbnail kecil yang membuka pratinjau saat diklik. */
