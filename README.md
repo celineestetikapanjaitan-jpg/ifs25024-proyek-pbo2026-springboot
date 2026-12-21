@@ -69,3 +69,11 @@ OPENAI_MODEL=<nama model>
 ```
 
 Tes tidak memanggil AI asli (memakai server HTTP lokal palsu dan `InMemoryCodeReviewAiService`).
+
+## Optimasi performa (Lighthouse)
+
+- `/login` dan `/register` disajikan sebagai HTML statis satu respons (CSS inline, tanpa JavaScript, +-2 KB gzip) oleh `AuthPageFilter`, sehingga tidak memuat bundle Vaadin. Form mengirim POST ke `/auth/login` dan `/auth/register`; setelah login, pengguna dialihkan ke `/` yang memuat aplikasi Vaadin seperti biasa.
+- Pengunjung anonim yang membuka `/`, `/profile`, `/users`, atau `/user-reviews` dialihkan ke `/login`.
+- `WebOptimizationFilter`: cache 1 tahun (`immutable`) untuk `/VAADIN/build/**` (nama file ber-hash), cache 1 hari untuk `/icons/**`, serta header `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`.
+- ID `login-username`, `login-password`, `login-submit` kini ada langsung pada elemen `<input>`/`<button>` asli di halaman statis.
+- `LoginView` / `RegisterView` Vaadin tetap ada sebagai cadangan bila sesi berakhir saat aplikasi sedang terbuka.
